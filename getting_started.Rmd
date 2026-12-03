@@ -1,0 +1,105 @@
+---
+title: "getting started dnlms"
+author: "Kath O'Reilly"
+date: "2026-12-03"
+output: html_document
+---
+Numbers refer to the chaoters of the vignette
+
+## 2. Data (and loading the package)
+
+```{r}
+
+library(dlnm)
+library(ggplot2)
+library(splines)
+library(tidyverse)
+head(chihead(chihead(chicagoNMMAPS,3)
+
+```
+## 3. a simple DLM
+
+- Aim: to assess the effects of PM10 on mortality while adjusting for effect of temp.
+Simple DLM means a linear model. but temp can be a non-linear term.
+
+```{r}
+
+# specify the simplest lag
+cb1.pm0 <- crossbasis(chicagoNMMAPS$pm10, lag = 2, 
+                      argvar = list(fun = "lin"), 
+                      arglag = list(fun = "integer"))
+
+# run cross-basis
+cb1.pm <- crossbasis(chicagoNMMAPS$pm10, lag=5, argvar=list(fun="lin"),
+arglag=list(fun="poly",degree=4))
+
+# ***use temp*** as there is no missing data
+# specify the simplest lag
+cb1.temp0 <- crossbasis(chicagoNMMAPS$temp, lag = 5, 
+                      argvar = list(fun = "lin"), 
+                      arglag = list(fun = "integer"))
+
+# use a polnomial
+cb1.temp <- crossbasis(chicagoNMMAPS$temp, lag=5, argvar=list(fun="lin"),
+arglag=list(fun="poly",degree=4))
+
+# use a strata
+cb1.temp <- crossbasis(chicagoNMMAPS$temp, lag=5, argvar=list(df=5),
+arglag=list(fun="strata",breaks=1))
+
+# describes the cross-basis
+summary(cb1.pm)
+
+# can we plot these?
+# we could make long and them plot... but I think what we would see
+# what is the relationship here??
+dim(chicagoNMMAPS$pm10)
+n <- 1
+ext <- 50
+
+# simple plot of temp
+ggplot(chicagoNMMAPS,aes(x=doy,y=temp)) + geom_point() 
+
+# simple # plot using tiles
+tmp0 <- as.data.frame(cbind(time=c(1:ext),temp=chicagoNMMAPS$temp[(1:ext)+n],cb1.temp0[(1:ext)+n,]))
+df0 <- pivot_longer(tmp0,cols = names(tmp0)[2:dim(tmp0)[2]], 
+                    names_to = "lag", values_to = "values")
+ggplot(df0,aes(x=time,y=lag,fill=values)) + geom_tile()
+
+# plot the polynomial
+tmp1 <- as.data.frame(cbind(time=c(1:ext),temp=chicagoNMMAPS$temp[(1:ext)+n],cb1.temp[(1:ext)+n,]))
+df1 <- pivot_longer(tmp1,cols = names(tmp1)[2:dim(tmp1)[2]], 
+                    names_to = "lag", values_to = "values")
+ggplot(df1,aes(x=time,y=lag,fill=values)) + geom_tile()
+
+# plot the strata
+
+# poly cross basis
+cbind(chicagoNMMAPS$pm10[(1:ext)+n],cb1.pm[(1:ext)+n,])
+
+cbind(chicagoNMMAPS$temp[(1:ext)+n],cb1.pm[(1:ext)+n,])
+
+```
+Run a glm
+
+```{r}
+
+# components of this model
+# - data are from chicagoNMMAPS, main thing being the reported deaths each day. This is time-series data
+# - pm10 data: this has been made into a matrice but it's pm10 data for each day
+#.  not all times need a datapoint.
+
+model1 <- glm(death ~ cb1.pm + cb1.temp + ns(time, 7*14) + dow,
+family=quasipoisson(), chicagoNMMAPS)
+
+pred1.pm <- crosspred(cb1.pm, model1, at=0:20, bylag=0.2, cumul=TRUE)
+
+# using var=10 the lag-response relationship for a 10 mugr/m3 is displayed.
+# it feels to me that culmulative association is a more intuitive interpretation.
+
+plot(pred1.pm, "slices", var=10, col=3, ylab="RR", ci.arg=list(density=15,lwd=2),
+main="Association with a 10-unit increase in PM10")
+
+plot(pred1.pm, "slices", var=10, col=2, cumul=TRUE, ylab="Cumulative RR",
+main="Cumulative association with a 10-unit increase in PM10")
+```
