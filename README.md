@@ -57,10 +57,13 @@ And...I am further lost!
 
 **Questions to ask,**
 1. What is the polynomial specification doing? How should this be interpreted?
+
 	*Having the answer here would be great!*
 2. What is the strata specification doing? How should this be interpreted?
+
 	*Having the answer here would be great!*
 3. What guidance is there on deciding which crossbasis specification to choose? The simple one seems easiest to intepret, but the others must exist for a reason...
+
 	*Having the answer here would be great!*
 
 ## Interpreting a fitted model
