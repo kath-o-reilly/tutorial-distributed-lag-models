@@ -56,6 +56,6 @@ p1 <- ggplot(df2,aes(x=time,y=lag,fill=values)) + geom_tile()
 And...I am further lost! Questions to ask,
 1. What is the polynomial specification doing? How should this be interpreted?
 2. What is the strata specification doing? How should this be interpreted?
-3. What guidance is there on deciding which crossbasis specification to choose?
+3. What guidance is there on deciding which crossbasis specification to choose? The simple one seems easiest to intepret, but the others must exist for a reason...
 
 ## Interpreting a fitted model
