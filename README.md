@@ -52,3 +52,10 @@ p1 <- ggplot(df2,aes(x=time,y=lag,fill=values)) + geom_tile()
 ```
 
 ![crossbasis_lag5_strata](figures/crossbasis_lag5_strata.png)
+
+And...I am further lost! Questions to ask,
+1. What is the polynomial specification doing? How should this be interpreted?
+2. What is the strata specification doing? How should this be interpreted?
+3. What guidance is there on deciding which crossbasis specification to choose?
+
+## Interpreting a fitted model
